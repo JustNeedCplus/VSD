@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VSD MTO</title>
+<style>
+/* === Windows 2000 / Office 2000 Aesthetic === */
+:root {
+    --win-bg: #d4d0c8;
+    --win-face: #d4d0c8;
+    --win-light: #ffffff;
+    --win-mid: #808080;
+    --win-dark: #404040;
+    --win-shadow: #808080;
+    --win-highlight: #ffffff;
+    --win-title: #0a246a;
+    --win-title-text: #ffffff;
+    --win-title-inactive: #7f9db9;
+    --win-blue: #0000ff;
+    --win-link: #0000ff;
+    --win-select: #0a246a;
+    --win-select-text: #ffffff;
+    --win-field: #ffffff;
+    --win-field-text: #000000;
+    --win-btn-face: #d4d0c8;
+    --win-menu: #d4d0c8;
+    --win-red: #ff0000;
+    --win-green: #008000;
+    --win-orange: #ff8c00;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Tahoma', 'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif;
+    background: var(--win-bg);
+    color: #000;
+    font-size: 11px;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 3D border mixins */
+.raised {
+    border-top: 1px solid var(--win-highlight);
+    border-left: 1px solid var(--win-highlight);
+    border-right: 1px solid var(--win-dark);
+    border-bottom: 1px solid var(--win-dark);
+}
+.sunken {
+    border-top: 1px solid var(--win-dark);
+    border-left: 1px solid var(--win-dark);
+    border-right: 1px solid var(--win-highlight);
+    border-bottom: 1px solid var(--win-highlight);
+}
+
+/* Title bar */
+.title-bar {
+    background: linear-gradient(to right, var(--win-title), var(--win-title-inactive));
+    color: var(--win-title-text);
+    padding: 3px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    user-select: none;
+}
+.title-bar .icon { font-size: 14px; }
+.title-bar .title-text { flex: 1; }
+
+/* Menu bar */
+.menu-bar {
+    background: var(--win-menu);
+    padding: 1px 2px;
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--win-shadow);
+    flex-shrink: 0;
+}
+.menu-item {
+    padding: 2px 8px;
+    cursor: pointer;
+    font-size: 11px;
+    color: #000;
+}
+.menu-item:hover {
+    background: var(--win-select);
+    color: var(--win-select-text);
+}
+
+/* Toolbar */
+.toolbar {
+    background: var(--win-face);
+    padding: 3px 4px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    border-bottom: 1px solid var(--win-shadow);
+    border-top: 1px solid var(--win-highlight);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+.toolbar-sep {
+    width: 1px;
+    height: 22px;
+    margin: 0 3px;
+    border-left: 1px solid var(--win-shadow);
+    border-right: 1px solid var(--win-highlight);
+}
+.btn {
+    padding: 2px 10px;
+    height: 22px;
+    background: var(--win-btn-face);
+    color: #000;
+    cursor: pointer;
+    font-size: 11px;
+    font-family: inherit;
+    white-space: nowrap;
+    border-top: 1px solid var(--win-highlight);
+    border-left: 1px solid var(--win-highlight);
+    border-right: 1px solid var(--win-dark);
+    border-bottom: 1px solid var(--win-dark);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.btn:hover { background: #e0dcd4; }
+.btn:active {
+    border-top: 1px solid var(--win-dark);
+    border-left: 1px solid var(--win-dark);
+    border-right: 1px solid var(--win-highlight);
+    border-bottom: 1px solid var(--win-highlight);
+    padding: 3px 9px 1px 11px;
+}
+.btn[disabled] { color: var(--win-shadow); cursor: default; }
+.toolbar .info {
+    margin-left: auto;
+    font-size: 11px;
+    color: #333;
+    padding: 0 8px;
+    font-weight: 700;
+}
+
+/* Tabs — classic property sheet */
+.tabs {
+    background: var(--win-face);
+    padding: 4px 4px 0;
+    display: flex;
+    gap: 0;
+    flex-shrink: 0;
+}
+.tab {
+    padding: 3px 12px;
+    cursor: pointer;
+    font-size: 11px;
+    color: #000;
+    background: var(--win-face);
+    border-top: 1px solid var(--win-highlight);
+    border-left: 1px solid var(--win-highlight);
+    border-right: 1px solid var(--win-dark);
+    border-bottom: none;
+    margin-right: 1px;
+    position: relative;
+    top: 1px;
+    border-radius: 2px 2px 0 0;
+}
+.tab:hover { background: #e0dcd4; }
+.tab.active {
+    background: var(--win-field);
+    border-bottom: 1px solid var(--win-field);
+    font-weight: 700;
+    z-index: 5;
+}
+
+/* Filter bar */
+.filter-bar {
+    background: var(--win-face);
+    padding: 3px 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-top: 1px solid var(--win-highlight);
+    border-bottom: 1px solid var(--win-shadow);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+.filter-bar input, .filter-bar select {
+    padding: 1px 4px;
+    height: 20px;
+    font-size: 11px;
+    font-family: inherit;
+    background: var(--win-field);
+    color: var(--win-field-text);
+    border-top: 1px solid var(--win-dark);
+    border-left: 1px solid var(--win-dark);
+    border-right: 1px solid var(--win-highlight);
+    border-bottom: 1px solid var(--win-highlight);
+}
+.filter-bar input { width: 180px; }
+.filter-bar select { min-width: 120px; }
+.filter-bar label { font-size: 11px; color: #000; }
+
+/* Content */
+.content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--win-field);
+    margin: 0;
+    border-top: 1px solid var(--win-dark);
+    border-left: 1px solid var(--win-dark);
+    border-right: 1px solid var(--win-highlight);
+    border-bottom: 1px solid var(--win-highlight);
+}
+
+/* Table */
+.table-container {
+    flex: 1;
+    overflow: auto;
+    background: var(--win-field);
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+thead { position: sticky; top: 0; z-index: 10; }
+thead th {
+    background: var(--win-btn-face);
+    color: #000;
+    padding: 2px 6px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    border-top: 1px solid var(--win-highlight);
+    border-left: 1px solid var(--win-highlight);
+    border-right: 1px solid var(--win-dark);
+    border-bottom: 1px solid var(--win-dark);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+thead th:active {
+    border-top: 1px solid var(--win-dark);
+    border-left: 1px solid var(--win-dark);
+    border-right: 1px solid var(--win-highlight);
+    border-bottom: 1px solid var(--win-highlight);
+}
+thead th.sorted-asc::after { content: ' \u25B2'; font-size: 8px; }
+thead th.sorted-desc::after { content: ' \u25BC'; font-size: 8px; }
+tbody td {
+    padding: 1px 6px;
+    border: none;
+    border-right: 1px solid #e0dcd4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+    font-size: 11px;
+    height: 18px;
+}
+tbody tr { background: var(--win-field); }
+tbody tr:nth-child(even) { background: #f0efe8; }
+tbody tr:hover { background: #c8daf0; }
+tbody tr.selected { background: var(--win-select); color: var(--win-select-text); }
+tbody tr.selected td { color: var(--win-select-text); }
+tbody tr.package-row { background: #fff3cd; }
+tbody tr.package-row:hover { background: #ffe69c; }
+tbody td.editable { cursor: text; }
+tbody td.editable:hover { background: #ffffcc; }
+tbody td input, tbody td select {
+    width: 100%;
+    padding: 0 2px;
+    height: 16px;
+    font-size: 11px;
+    font-family: inherit;
+    background: var(--win-field);
+    color: var(--win-field-text);
+    border: 1px solid var(--win-select);
+}
+
+/* Totals row */
+tbody tr.totals-row { background: #e8e8e0; font-weight: 700; }
+tbody tr.totals-row td { border-top: 2px solid #808080; }
+
+/* Colour coding */
+.vsd-sized-up { color: var(--win-orange); font-weight: 700; }
+.vsd-match { color: var(--win-green); font-weight: 700; }
+.mv-tag { color: #800080; font-weight: 700; }
+.source-badge {
+    display: inline-block;
+    padding: 0 4px;
+    font-size: 10px;
+    background: #e8e4dc;
+    border: 1px solid #b0a898;
+    color: #444;
+}
+.pkg-badge {
+    display: inline-block;
+    padding: 0 4px;
+    font-size: 9px;
+    background: #fff3cd;
+    border: 1px solid #e6c300;
+    color: #856404;
+    font-weight: 700;
+}
+.dupe-badge {
+    display: inline-block;
+    padding: 0 4px;
+    font-size: 9px;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+    font-weight: 700;
+}
+
+/* Tab content */
+.tab-view {
+    padding: 12px;
+    overflow: auto;
+    flex: 1;
+    background: var(--win-field);
+}
+.summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.card {
+    background: var(--win-face);
+    border-top: 1px solid var(--win-highlight);
+    border-left: 1px solid var(--win-highlight);
+    border-right: 1px solid var(--win-dark);
+    border-bottom: 1px solid var(--win-dark);
+    padding: 8px 14px;
+    min-width: 160px;
+}
+.card h3 {
+    font-size: 10px;
+    color: #555;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+}
+.card .value { font-size: 22px; font-weight: 700; color: var(--win-title); }
+.card .sub { font-size: 10px; color: #555; margin-top: 2px; }
+
+/* Groupbox / fieldset style for reference tables */
+.ref-table {
+    border: 1px solid var(--win-shadow);
+    padding: 12px;
+    margin-bottom: 12px;
+    position: relative;
+    background: var(--win-field);
+}
+.ref-table h3 {
+    font-size: 11px;
+    margin-bottom: 8px;
+    color: var(--win-title);
+    background: var(--win-field);
+    display: inline-block;
+    padding: 0 4px;
+    position: relative;
+    top: -20px;
+    margin-bottom: -12px;
+}
+.ref-table table { width: 100%; border-collapse: collapse; }
+.ref-table th {
+    background: var(--win-btn-face);
+    font-weight: 700;
+    text-align: left;
+    border-top: 1px solid var(--win-highlight);
+    border-left: 1px solid var(--win-highlight);
+    border-right: 1px solid var(--win-dark);
+    border-bottom: 1px solid var(--win-dark);
+}
+.ref-table td, .ref-table th {
+    padding: 2px 8px;
+    font-size: 11px;
+}
+.ref-table td { border-bottom: 1px solid #e0dcd4; }
+.ref-table tr:hover td { background: #c8daf0; }
+
+/* Sheet type badges */
+.sheet-type {
+    display: inline-block;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 700;
+    border: 1px solid;
+}
+.sheet-type-equipment { background: #d0e0f0; border-color: #8090b0; color: #0a246a; }
+.sheet-type-reference { background: #f0e8d0; border-color: #b0a080; color: #604000; }
+.sheet-type-panel { background: #d0f0d8; border-color: #80b088; color: #004000; }
+.sheet-type-transformer { background: #f0d0e0; border-color: #b08090; color: #600040; }
+.sheet-type-project { background: #e0d0f0; border-color: #9080b0; color: #300060; }
+.sheet-type-other { background: #e8e4dc; border-color: #b0a898; color: #555; }
+
+/* Status bar — classic sunken panels */
+.status-bar {
+    display: flex;
+    align-items: center;
+    padding: 2px 2px;
+    background: var(--win-face);
+    flex-shrink: 0;
+    gap: 2px;
+    border-top: 1px solid var(--win-highlight);
+}
+.status-panel {
+    padding: 1px 8px;
+    font-size: 11px;
+    border-top: 1px solid var(--win-dark);
+    border-left: 1px solid var(--win-dark);
+    border-right: 1px solid var(--win-highlight);
+    border-bottom: 1px solid var(--win-highlight);
+    background: var(--win-face);
+    white-space: nowrap;
+    overflow: hidden;
+}
+.status-panel:first-child { flex: 1; }
+
+/* Welcome */
+.welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--win-field);
+}
+.welcome h1 {
+    font-size: 20px;
+    color: var(--win-title);
+    margin-bottom: 6px;
+    font-family: 'Tahoma', sans-serif;
+}
+.welcome p { margin-bottom: 16px; color: #333; font-size: 12px; }
+.welcome .btn { font-size: 12px; padding: 4px 24px; height: 28px; }
+
+.hidden { display: none !important; }
+
+/* Project banner — looks like an Office info bar */
+.project-banner {
+    padding: 2px 8px;
+    background: #ffffcc;
+    border-bottom: 1px solid #cccc66;
+    font-size: 11px;
+    color: #333;
+    flex-shrink: 0;
+}
+.project-banner strong { color: #000; }
+
+/* Scrollbar classic look */
+::-webkit-scrollbar { width: 16px; height: 16px; }
+::-webkit-scrollbar-track { background: #e0dcd4; border: 1px solid #b0a898; }
+::-webkit-scrollbar-thumb {
+    background: var(--win-btn-face);
+    border-top: 1px solid var(--win-highlight);
+    border-left: 1px solid var(--win-highlight);
+    border-right: 1px solid var(--win-dark);
+    border-bottom: 1px solid var(--win-dark);
+}
+::-webkit-scrollbar-button { display: block; height: 16px; width: 16px; background: var(--win-btn-face);
+    border-top: 1px solid var(--win-highlight);
+    border-left: 1px solid var(--win-highlight);
+    border-right: 1px solid var(--win-dark);
+    border-bottom: 1px solid var(--win-dark);
+}
+
+/* Comparison/diff styling */
+.diff-added { background: #d4edda; }
+.diff-removed { background: #f8d7da; text-decoration: line-through; }
+.diff-changed { background: #fff3cd; }
+
+/* Derating tool */
+.tool-panel {
+    background: var(--win-face);
+    border: 1px solid var(--win-shadow);
+    padding: 12px;
+    margin-bottom: 12px;
+}
+.tool-panel h3 {
+    font-size: 11px;
+    color: var(--win-title);
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+.tool-panel label { font-size: 11px; margin-right: 4px; }
+.tool-panel input[type=number] {
+    width: 70px; height: 20px; font-size: 11px; font-family: inherit;
+    border: 1px inset; padding: 1px 4px;
+}
+</style>
+</head>
+<body>
+
+<!-- Title bar -->
+<div class="title-bar">
+    <span class="icon">VSD</span>
+    <span class="title-text">VSD MTO - [Variable Speed Drive Material Take Off]</span>
+</div>
+
+<!-- Menu bar -->
+<div class="menu-bar">
+    <span class="menu-item" onclick="importFile()">File</span>
+    <span class="menu-item" onclick="switchTab('table')">View</span>
+    <span class="menu-item" onclick="exportExcel()">Export</span>
+    <span class="menu-item" onclick="importCableSchedule()">Cables</span>
+    <span class="menu-item" onclick="importAreaClass()">Areas</span>
+    <span class="menu-item" onclick="switchTab('tools')">Tools</span>
+</div>
+
+<!-- Project banner -->
+<div class="project-banner hidden" id="projectBanner"></div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+    <button class="btn" onclick="importFile()">Open EL List</button>
+    <div class="toolbar-sep"></div>
+    <span class="hidden" id="editToolbar" style="display:contents">
+        <button class="btn" onclick="addRow()">Add</button>
+        <button class="btn" onclick="deleteSelected()">Delete</button>
+        <div class="toolbar-sep"></div>
+    </span>
+    <span class="hidden" id="bulkToolbar" style="display:contents">
+        <label style="font-size:11px">Bulk:</label>
+        <select id="bulkField" style="height:20px;font-size:11px;font-family:inherit">
+            <option value="bypass">Bypass</option>
+            <option value="enclosure">Enclosure</option>
+            <option value="filter">Filter</option>
+            <option value="brand">Brand</option>
+            <option value="notes">Notes</option>
+        </select>
+        <input id="bulkValue" placeholder="Value" style="width:80px;height:20px;font-size:11px;font-family:inherit;border:1px inset">
+        <button class="btn" onclick="bulkUpdate()">Apply</button>
+        <div class="toolbar-sep"></div>
+    </span>
+    <span class="hidden" id="exportToolbar" style="display:contents">
+        <button class="btn" onclick="exportExcel()">Export Excel</button>
+        <button class="btn" onclick="exportCSV()">Export CSV</button>
+        <button class="btn" onclick="exportReport()">Export Report</button>
+    </span>
+    <div class="info" id="toolbarInfo"></div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs hidden" id="tabBar">
+    <div class="tab active" data-tab="table" onclick="switchTab('table')">VSD Table</div>
+    <div class="tab" data-tab="summary" onclick="switchTab('summary')">Summary</div>
+    <div class="tab" data-tab="cost" onclick="switchTab('cost')">Cost Estimate</div>
+    <div class="tab" data-tab="catalogue" onclick="switchTab('catalogue')">ABB Catalogue</div>
+    <div class="tab" data-tab="loadings" onclick="switchTab('loadings')">TX Loadings</div>
+    <div class="tab" data-tab="tools" onclick="switchTab('tools')">Tools</div>
+    <div class="tab" data-tab="sheets" onclick="switchTab('sheets')">Source Sheets</div>
+    <div class="tab" data-tab="standards" onclick="switchTab('standards')">Standards</div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar hidden" id="filterBar">
+    <label>Find:</label>
+    <input type="text" id="searchInput" placeholder="Tag, description..." oninput="applyFilters()">
+    <label>Area:</label>
+    <select id="filterArea" onchange="applyFilters()"><option value="">All</option></select>
+    <label>SWB:</label>
+    <select id="filterSwb" onchange="applyFilters()"><option value="">All</option></select>
+    <label>Voltage:</label>
+    <select id="filterVoltage" onchange="applyFilters()">
+        <option value="">All</option>
+        <option value="415">415V LV</option>
+        <option value="11000">11kV MV</option>
+    </select>
+    <label>Sheet:</label>
+    <select id="filterSheet" onchange="applyFilters()"><option value="">All</option></select>
+    <label>
+        <input type="checkbox" id="filterPackage" onchange="applyFilters()"> Hide Package
+    </label>
+    <span id="filterCount" style="margin-left:auto;font-weight:700"></span>
+</div>
+
+<!-- Content -->
+<div class="content">
+    <!-- Welcome -->
+    <div class="welcome" id="welcomeView">
+        <h1>VSD MTO</h1>
+        <p>Import an Electrical Load List (.xlsx) to generate your Variable Speed Drive Material Take Off</p>
+        <button class="btn" onclick="importFile()" style="font-size:12px;padding:4px 24px;height:28px">
+            Open EL List...
+        </button>
+    </div>
+
+    <!-- Table view -->
+    <div class="table-container hidden" id="tableView">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:22px;text-align:center"><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                    <th data-sort="id" onclick="sortBy('id')">#</th>
+                    <th data-sort="source_sheet" onclick="sortBy('source_sheet')">Sheet</th>
+                    <th data-sort="tag" onclick="sortBy('tag')">Tag No.</th>
+                    <th data-sort="description" onclick="sortBy('description')">Service Description</th>
+                    <th data-sort="area" onclick="sortBy('area')">Process Area</th>
+                    <th data-sort="switchboard" onclick="sortBy('switchboard')">Switchboard</th>
+                    <th data-sort="voltage" onclick="sortBy('voltage')">V</th>
+                    <th data-sort="motor_kw" onclick="sortBy('motor_kw')">Motor kW</th>
+                    <th data-sort="motor_current" onclick="sortBy('motor_current')">FLC (A)</th>
+                    <th data-sort="vsd_kw" onclick="sortBy('vsd_kw')">VSD kW</th>
+                    <th data-sort="vsd_type" onclick="sortBy('vsd_type')">LV/MV</th>
+                    <th data-sort="enclosure" onclick="sortBy('enclosure')">IP</th>
+                    <th data-sort="bypass" onclick="sortBy('bypass')">Bypass</th>
+                    <th data-sort="filter" onclick="sortBy('filter')">Filter</th>
+                    <th data-sort="brand" onclick="sortBy('brand')">Brand</th>
+                    <th data-sort="model" onclick="sortBy('model')">Part No.</th>
+                    <th data-sort="abb_frame" onclick="sortBy('abb_frame')">Frame</th>
+                    <th data-sort="cable_length" onclick="sortBy('cable_length')">Cable (m)</th>
+                    <th data-sort="budget_cost" onclick="sortBy('budget_cost')">Cost (AUD)</th>
+                    <th data-sort="notes" onclick="sortBy('notes')">Notes</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="tab-view hidden" id="summaryView"></div>
+    <div class="tab-view hidden" id="costView"></div>
+    <div class="tab-view hidden" id="catalogueView"></div>
+    <div class="tab-view hidden" id="loadingsView"></div>
+    <div class="tab-view hidden" id="toolsView"></div>
+    <div class="tab-view hidden" id="sheetsView"></div>
+    <div class="tab-view hidden" id="standardsView"></div>
+</div>
+
+<!-- Status bar -->
+<div class="status-bar">
+    <div class="status-panel" id="statusLeft">Ready</div>
+    <div class="status-panel" id="statusMid" style="width:180px"></div>
+    <div class="status-panel" id="statusRight" style="width:100px"></div>
+</div>
+
+<script>
+let allItems = [];
+let filteredItems = [];
+let sortField = 'id';
+let sortDir = 'asc';
+let editingCell = null;
+let sourceFilename = '';
+let sheetSummary = [];
+let projectInfo = {};
+let duplicateTags = {};
+
+const EDITABLE_FIELDS = {
+    'tag': 'text', 'description': 'text', 'area': 'text', 'switchboard': 'text',
+    'voltage': 'number', 'motor_kw': 'number', 'vsd_kw': 'select_vsd',
+    'enclosure': 'select', 'bypass': 'select', 'filter': 'select',
+    'brand': 'text', 'model': 'text', 'cable_length': 'number', 'notes': 'text'
+};
+
+const SELECT_OPTIONS = {
+    'enclosure': ['IP21', 'IP42', 'IP54', 'IP55', 'IP65', 'IP66'],
+    'bypass': ['No', '2-Contactor', '3-Contactor (Auto)', 'Integrated'],
+    'filter': ['None', 'Line Reactor', 'dV/dt', 'Sine', 'EMC C2', 'EMC C3', 'Common Mode', '12-Pulse', '18-Pulse', 'Active Front End']
+};
+
+const LV_VSD_SIZES = [0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3.0, 4.0, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200, 250, 315, 355, 400, 450, 500, 560, 630, 710, 800];
+const MV_VSD_SIZES = [110, 132, 160, 200, 250, 315, 355, 400, 450, 500, 560, 630, 710, 800, 900, 1000, 1120, 1250, 1400, 1600, 1800, 2000, 2500, 3000, 3500, 4000, 5000];
+
+function importFile() {
+    pywebview.api.import_el_list().then(r => {
+        handleImportResult(typeof r === 'string' ? JSON.parse(r) : r);
+    });
+}
+
+function handleImportResult(data) {
+    if (data.status === 'cancelled') return;
+    if (data.status === 'error') { alert('Error importing file:\n\n' + data.message); return; }
+    allItems = data.items;
+    sourceFilename = data.filename || '';
+    sheetSummary = data.sheet_summary || [];
+    projectInfo = data.project_info || {};
+    duplicateTags = data.duplicates || {};
+    populateFilters();
+    applyFilters();
+    showDataViews();
+
+    if (projectInfo.project_name) {
+        const banner = document.getElementById('projectBanner');
+        let bannerText = `<strong>${esc(projectInfo.project_name)}</strong> &mdash; ${esc(projectInfo.project_no || '')} &mdash; ${esc(projectInfo.doc_no || '')} &mdash; Source: ${esc(sourceFilename)} &mdash; ${data.sheets_parsed} sheets parsed`;
+        if (data.package_count > 0) bannerText += ` &mdash; ${data.package_count} package supply items flagged`;
+        banner.innerHTML = bannerText;
+        banner.classList.remove('hidden');
+    }
+
+    document.querySelector('.title-bar .title-text').textContent =
+        `VSD MTO - [${sourceFilename}]`;
+
+    let statusMsg = `Loaded ${data.count} VSD items (${data.lv_count} LV, ${data.mv_count} MV)`;
+    if (Object.keys(duplicateTags).length > 0) statusMsg += ` | ${Object.keys(duplicateTags).length} duplicate tags`;
+    setStatus(statusMsg, `${data.count} VSDs | ${(data.total_vsd_kw/1000).toFixed(1)} MW`);
+    updateToolbarInfo();
+
+    // Show comparison if available
+    if (data.comparison && (data.comparison.added_count > 0 || data.comparison.removed_count > 0 || data.comparison.changed_count > 0)) {
+        alert(`Revision Comparison:\n\nAdded: ${data.comparison.added_count} items\nRemoved: ${data.comparison.removed_count} items\nChanged: ${data.comparison.changed_count} items`);
+    }
+}
+
+function showDataViews() {
+    document.getElementById('welcomeView').classList.add('hidden');
+    document.getElementById('tableView').classList.remove('hidden');
+    document.getElementById('tabBar').classList.remove('hidden');
+    document.getElementById('filterBar').classList.remove('hidden');
+    document.getElementById('editToolbar').style.display = 'contents';
+    document.getElementById('bulkToolbar').style.display = 'contents';
+    document.getElementById('exportToolbar').style.display = 'contents';
+}
+
+function populateFilters() {
+    const areas = [...new Set(allItems.map(i => i.area).filter(Boolean))].sort();
+    const swbs = [...new Set(allItems.map(i => i.switchboard).filter(Boolean))].sort();
+    const sheets = [...new Set(allItems.map(i => i.source_sheet).filter(Boolean))].sort();
+    document.getElementById('filterArea').innerHTML = '<option value="">All</option>' + areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+    document.getElementById('filterSwb').innerHTML = '<option value="">All</option>' + swbs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    document.getElementById('filterSheet').innerHTML = '<option value="">All</option>' + sheets.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+}
+
+function applyFilters() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const area = document.getElementById('filterArea').value;
+    const swb = document.getElementById('filterSwb').value;
+    const voltage = document.getElementById('filterVoltage').value;
+    const sheet = document.getElementById('filterSheet').value;
+    const hidePackage = document.getElementById('filterPackage').checked;
+
+    filteredItems = allItems.filter(item => {
+        if (search && !(item.tag.toLowerCase().includes(search) || item.description.toLowerCase().includes(search) || item.area.toLowerCase().includes(search) || item.switchboard.toLowerCase().includes(search)))
+            return false;
+        if (area && item.area !== area) return false;
+        if (swb && item.switchboard !== swb) return false;
+        if (voltage && item.voltage !== parseInt(voltage)) return false;
+        if (sheet && item.source_sheet !== sheet) return false;
+        if (hidePackage && item.is_package) return false;
+        return true;
+    });
+    sortItems();
+    renderTable();
+    document.getElementById('filterCount').textContent = `${filteredItems.length} of ${allItems.length} items`;
+}
+
+function sortBy(field) {
+    if (sortField === field) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    else { sortField = field; sortDir = 'asc'; }
+    document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted-asc', 'sorted-desc'));
+    const th = document.querySelector(`thead th[data-sort="${field}"]`);
+    if (th) th.classList.add(sortDir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+    sortItems();
+    renderTable();
+}
+
+function sortItems() {
+    filteredItems.sort((a, b) => {
+        let va = a[sortField], vb = b[sortField];
+        if (typeof va === 'number' && typeof vb === 'number') return sortDir === 'asc' ? va - vb : vb - va;
+        va = String(va || '').toLowerCase(); vb = String(vb || '').toLowerCase();
+        return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    });
+}
+
+function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    const isDupe = (tag) => duplicateTags[tag] && duplicateTags[tag].length > 1;
+
+    let rows = filteredItems.map((item, idx) => {
+        const sizedUp = item.vsd_kw > item.motor_kw;
+        const vsdClass = sizedUp ? 'vsd-sized-up' : 'vsd-match';
+        const typeClass = item.vsd_type === 'MV' ? 'mv-tag' : '';
+        const selClass = item.selected ? 'selected' : '';
+        const pkgClass = item.is_package ? 'package-row' : '';
+        const dupeTag = isDupe(item.tag);
+        const costStr = item.budget_cost > 0 ? `$${Math.round(item.budget_cost).toLocaleString()}` : '';
+        const cableStr = item.cable_length > 0 ? item.cable_length : '';
+
+        let tagBadges = '';
+        if (item.is_package) tagBadges += ' <span class="pkg-badge">PKG</span>';
+        if (dupeTag) tagBadges += ` <span class="dupe-badge">x${duplicateTags[item.tag].length}</span>`;
+
+        return `<tr class="${selClass} ${pkgClass}" data-id="${item.id}">
+            <td style="text-align:center"><input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleSelect(${item.id}, this.checked)"></td>
+            <td style="text-align:right;color:#888">${idx + 1}</td>
+            <td><span class="source-badge">${esc(item.source_sheet || '')}</span></td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'tag')"><b>${esc(item.tag)}</b>${tagBadges}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'description')" title="${esc(item.description)}">${esc(item.description)}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'area')">${esc(item.area)}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'switchboard')">${esc(item.switchboard)}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'voltage')" style="text-align:right">${item.voltage}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'motor_kw')" style="text-align:right">${item.motor_kw}</td>
+            <td style="text-align:right">${item.motor_current}</td>
+            <td class="${vsdClass} editable" ondblclick="startEdit(this, ${item.id}, 'vsd_kw')" style="text-align:right">${item.vsd_kw}</td>
+            <td class="${typeClass}" style="text-align:center">${item.vsd_type}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'enclosure')" style="text-align:center">${item.enclosure}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'bypass')" style="text-align:center">${item.bypass}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'filter')">${item.filter}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'brand')">${esc(item.brand)}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'model')" title="${esc(item.model)}">${esc(item.model)}</td>
+            <td>${esc(item.abb_frame || '')}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'cable_length')" style="text-align:right">${cableStr}</td>
+            <td style="text-align:right;font-weight:${item.budget_cost > 0 ? '700' : '400'}">${costStr}</td>
+            <td class="editable" ondblclick="startEdit(this, ${item.id}, 'notes')">${esc(item.notes)}</td>
+        </tr>`;
+    }).join('');
+
+    // Totals row
+    if (filteredItems.length > 0) {
+        const totalMotor = filteredItems.reduce((s, i) => s + i.motor_kw, 0);
+        const totalVsd = filteredItems.reduce((s, i) => s + i.vsd_kw, 0);
+        const totalCost = filteredItems.reduce((s, i) => s + (i.budget_cost || 0), 0);
+        const totalCable = filteredItems.reduce((s, i) => s + (i.cable_length || 0), 0);
+        rows += `<tr class="totals-row">
+            <td></td><td></td><td></td><td>TOTALS</td><td>${filteredItems.length} items</td>
+            <td></td><td></td><td></td>
+            <td style="text-align:right">${totalMotor.toFixed(1)}</td>
+            <td></td>
+            <td style="text-align:right">${totalVsd.toFixed(1)}</td>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            <td style="text-align:right">${totalCable > 0 ? totalCable.toFixed(0) : ''}</td>
+            <td style="text-align:right">$${Math.round(totalCost).toLocaleString()}</td>
+            <td></td>
+        </tr>`;
+    }
+
+    tbody.innerHTML = rows;
+}
+
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function startEdit(td, itemId, field) {
+    if (editingCell) commitEdit();
+    editingCell = { td, itemId, field };
+    const item = allItems.find(i => i.id === itemId);
+    const type = EDITABLE_FIELDS[field];
+    let val = item[field];
+    if (type === 'select') {
+        const opts = SELECT_OPTIONS[field] || [];
+        td.innerHTML = `<select onblur="commitEdit()" onchange="commitEdit()">${opts.map(o => `<option ${o === val ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+        td.querySelector('select').focus();
+    } else if (type === 'select_vsd') {
+        const sizes = item.voltage > 1000 ? MV_VSD_SIZES : LV_VSD_SIZES;
+        td.innerHTML = `<select onblur="commitEdit()" onchange="commitEdit()">${sizes.map(s => `<option ${s === val ? 'selected' : ''}>${s}</option>`).join('')}</select>`;
+        td.querySelector('select').focus();
+    } else {
+        const inputType = type === 'number' ? 'number' : 'text';
+        if (field === 'voltage') val = String(val).replace('V', '');
+        td.innerHTML = `<input type="${inputType}" value="${esc(String(val))}" onblur="commitEdit()" onkeydown="if(event.key==='Enter')commitEdit();if(event.key==='Escape'){editingCell=null;applyFilters();}">`;
+        const inp = td.querySelector('input');
+        inp.focus(); inp.select();
+    }
+}
+
+function commitEdit() {
+    if (!editingCell) return;
+    const { td, itemId, field } = editingCell;
+    const el = td.querySelector('input, select');
+    if (!el) { editingCell = null; return; }
+    let value = el.value;
+    editingCell = null;
+    pywebview.api.update_item(itemId, field, value).then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'ok') {
+            const idx = allItems.findIndex(i => i.id === itemId);
+            if (idx >= 0) allItems[idx] = data.item;
+            applyFilters();
+            updateToolbarInfo();
+        }
+    });
+}
+
+function toggleSelect(id, checked) { const item = allItems.find(i => i.id === id); if (item) item.selected = checked; renderTable(); }
+function toggleSelectAll() { const checked = document.getElementById('selectAll').checked; filteredItems.forEach(i => i.selected = checked); renderTable(); }
+function getSelectedIds() { return allItems.filter(i => i.selected).map(i => i.id); }
+
+function addRow() {
+    pywebview.api.add_item().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'ok') { allItems.push(data.item); applyFilters(); }
+    });
+}
+
+function deleteSelected() {
+    const ids = getSelectedIds();
+    if (ids.length === 0) { alert('No rows selected.'); return; }
+    if (!confirm(`Delete ${ids.length} selected VSD item(s)?`)) return;
+    pywebview.api.delete_items(JSON.stringify(ids)).then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'ok') {
+            allItems = allItems.filter(i => !ids.includes(i.id));
+            applyFilters(); updateToolbarInfo();
+            setStatus(`Deleted ${ids.length} items`);
+        }
+    });
+}
+
+function bulkUpdate() {
+    const ids = getSelectedIds();
+    if (ids.length === 0) { alert('Select rows first.'); return; }
+    const field = document.getElementById('bulkField').value;
+    const value = document.getElementById('bulkValue').value;
+    if (!value) { alert('Enter a value.'); return; }
+    pywebview.api.bulk_update(JSON.stringify(ids), field, value).then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'ok') {
+            allItems.forEach(i => { if (ids.includes(i.id)) i[field] = value; });
+            applyFilters();
+            setStatus(`Updated ${data.updated} items: ${field} = ${value}`);
+        }
+    });
+}
+
+function exportExcel() {
+    pywebview.api.export_excel().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'ok') { setStatus(`Exported ${data.count} items to Excel`); alert('Excel exported successfully.\n\n' + data.filepath); }
+        else if (data.status === 'error') alert('Export Error:\n\n' + data.message);
+    });
+}
+
+function exportCSV() {
+    pywebview.api.export_csv().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'ok') { setStatus(`Exported ${data.count} items to CSV`); alert('CSV exported successfully.\n\n' + data.filepath); }
+        else if (data.status === 'error') alert('Export Error:\n\n' + data.message);
+    });
+}
+
+function exportReport() {
+    pywebview.api.export_pdf_report().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'ok') {
+            setStatus('Report exported');
+            alert('HTML report exported. Open in browser and use Print (Ctrl+P / Cmd+P) to save as PDF.\n\n' + data.filepath);
+        }
+        else if (data.status === 'error') alert('Export Error:\n\n' + data.message);
+    });
+}
+
+function importCableSchedule() {
+    pywebview.api.import_cable_schedule().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'cancelled') return;
+        if (data.status === 'error') { alert('Error:\n\n' + data.message); return; }
+        setStatus(`Cable schedule loaded: ${data.total_cables} cables, ${data.matched} matched to VSD tags`);
+        alert(`Cable Schedule Imported\n\nFile: ${data.filename}\nTotal cables: ${data.total_cables}\nMatched to VSDs: ${data.matched}\n\nFilters auto-assigned where cable >50m.`);
+        // Refresh items from backend
+        pywebview.api.get_summary().then(r2 => {
+            // Reload full data
+            if (allItems.length > 0) {
+                applyFilters();
+            }
+        });
+    });
+}
+
+function importAreaClass() {
+    pywebview.api.import_area_classification().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'cancelled') return;
+        if (data.status === 'error') { alert('Error:\n\n' + data.message); return; }
+        setStatus(`Area classification loaded: ${data.areas_mapped} areas, ${data.updated} items updated`);
+        let mapStr = Object.entries(data.map).map(([a, ip]) => `  ${a} -> ${ip}`).join('\n');
+        alert(`Area Classification Imported\n\nFile: ${data.filename}\nAreas mapped: ${data.areas_mapped}\nItems updated: ${data.updated}\n\nMapping:\n${mapStr}`);
+        applyFilters();
+    });
+}
+
+function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+    document.getElementById('tableView').classList.toggle('hidden', tab !== 'table');
+    document.getElementById('summaryView').classList.toggle('hidden', tab !== 'summary');
+    document.getElementById('costView').classList.toggle('hidden', tab !== 'cost');
+    document.getElementById('catalogueView').classList.toggle('hidden', tab !== 'catalogue');
+    document.getElementById('loadingsView').classList.toggle('hidden', tab !== 'loadings');
+    document.getElementById('toolsView').classList.toggle('hidden', tab !== 'tools');
+    document.getElementById('sheetsView').classList.toggle('hidden', tab !== 'sheets');
+    document.getElementById('standardsView').classList.toggle('hidden', tab !== 'standards');
+    document.getElementById('filterBar').classList.toggle('hidden', tab !== 'table');
+
+    if (tab === 'summary') loadSummary();
+    if (tab === 'cost') loadCost();
+    if (tab === 'catalogue') loadCatalogue();
+    if (tab === 'loadings') loadLoadings();
+    if (tab === 'tools') loadTools();
+    if (tab === 'sheets') loadSheets();
+    if (tab === 'standards') loadStandards();
+}
+
+function loadSummary() {
+    pywebview.api.get_summary().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status !== 'ok') return;
+        const div = document.getElementById('summaryView');
+        let html = `
+            <div class="summary-cards">
+                <div class="card"><h3>Total VSDs</h3><div class="value">${data.total}</div><div class="sub">LV: ${data.lv_count} | MV: ${data.mv_count}</div></div>
+                <div class="card"><h3>Total Capacity</h3><div class="value">${(data.total_kw/1000).toFixed(1)} MW</div><div class="sub">LV: ${(data.lv_kw/1000).toFixed(1)} MW | MV: ${(data.mv_kw/1000).toFixed(1)} MW</div></div>
+                <div class="card"><h3>Budget Estimate</h3><div class="value">$${Math.round(data.total_cost).toLocaleString()}</div><div class="sub">Indicative only</div></div>
+                <div class="card"><h3>Total Weight</h3><div class="value">${Math.round(data.total_weight).toLocaleString()} kg</div></div>
+                <div class="card"><h3>Heat Dissipation</h3><div class="value">${Math.round(data.total_heat).toLocaleString()} W</div><div class="sub">${(data.total_heat/1000).toFixed(1)} kW cooling</div></div>
+                <div class="card"><h3>Unique Sizes</h3><div class="value">${Object.keys(data.by_size).length}</div><div class="sub">kW/voltage combos</div></div>
+                <div class="card"><h3>Process Areas</h3><div class="value">${Object.keys(data.by_area).length}</div></div>
+                <div class="card"><h3>Switchboards</h3><div class="value">${Object.keys(data.by_switchboard).length}</div></div>
+                <div class="card"><h3>Package Supply</h3><div class="value">${data.package_count || 0}</div><div class="sub">Items to confirm</div></div>
+                <div class="card"><h3>Source Sheets</h3><div class="value">${Object.keys(data.by_source_sheet).length}</div><div class="sub">${Object.entries(data.by_source_sheet).map(([k,v]) => `${k}: ${v}`).join(', ')}</div></div>
+            </div>`;
+
+        // Duplicate tags warning
+        if (data.duplicates && Object.keys(data.duplicates).length > 0) {
+            html += `<div class="ref-table" style="border-color:#f5c6cb;background:#fff5f5"><h3 style="color:#721c24">Duplicate Tags (${Object.keys(data.duplicates).length})</h3>
+                <p style="font-size:10px;color:#721c24;margin-bottom:6px">These tag numbers appear more than once. Verify if intentional (e.g. multiple identical motors) or data error.</p>
+                <table><thead><tr><th>Tag</th><th>Count</th><th>Item IDs</th></tr></thead><tbody>`;
+            for (const [tag, ids] of Object.entries(data.duplicates)) {
+                html += `<tr><td><b>${esc(tag)}</b></td><td>${ids.length}</td><td>${ids.join(', ')}</td></tr>`;
+            }
+            html += `</tbody></table></div>`;
+        }
+
+        html += `<div class="ref-table"><h3>By VSD Size (for procurement)</h3><table><thead><tr><th>VSD Rating</th><th>Qty</th><th>ABB Part No.</th><th>Frame</th></tr></thead><tbody>`;
+        for (const [k, v] of Object.entries(data.by_size)) html += `<tr><td>${k}</td><td><b>${v.qty}</b></td><td>${esc(v.part || '')}</td><td>${esc(v.frame || '')}</td></tr>`;
+        html += `</tbody></table></div>`;
+
+        html += `<div class="ref-table"><h3>By Process Area</h3><table><thead><tr><th>Area</th><th>Qty</th><th>Total VSD kW</th></tr></thead><tbody>`;
+        for (const [k, v] of Object.entries(data.by_area)) html += `<tr><td>${k}</td><td>${v.count}</td><td>${v.kw}</td></tr>`;
+        html += `</tbody></table></div>`;
+
+        html += `<div class="ref-table"><h3>By Switchboard</h3><table><thead><tr><th>Switchboard</th><th>Qty</th><th>Total VSD kW</th></tr></thead><tbody>`;
+        for (const [k, v] of Object.entries(data.by_switchboard)) html += `<tr><td>${k}</td><td>${v.count}</td><td>${v.kw}</td></tr>`;
+        html += `</tbody></table></div>`;
+
+        if (data.module_sizes && data.module_sizes.vsd_panels && data.module_sizes.vsd_panels.length > 0) {
+            html += `<div class="ref-table"><h3>VSD Panel Sizing by Substation (Module Sizes sheet)</h3><table><thead><tr><th>Substation</th><th>VSD Count</th><th>Biggest VSD</th><th>Total Width (mm)</th><th>Max Depth (mm)</th></tr></thead><tbody>`;
+            for (const p of data.module_sizes.vsd_panels) html += `<tr><td>${esc(p.substation)}</td><td>${esc(p.vsd_count)}</td><td>${esc(p.biggest_vsd)}</td><td>${esc(p.total_width_mm)}</td><td>${esc(p.max_depth_mm)}</td></tr>`;
+            html += `</tbody></table>`;
+            if (data.module_sizes.notes) html += `<div style="margin-top:6px;font-size:10px;color:#666"><b>Notes:</b> ${data.module_sizes.notes.join(' | ')}</div>`;
+            html += `</div>`;
+        }
+        div.innerHTML = html;
+    });
+}
+
+function loadCost() {
+    pywebview.api.get_cost_summary().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status !== 'ok') return;
+        const div = document.getElementById('costView');
+        const fmt = (n) => '$' + Math.round(n).toLocaleString();
+
+        let html = `
+            <div class="summary-cards">
+                <div class="card"><h3>Total Budget</h3><div class="value">${fmt(data.total_cost)}</div><div class="sub">${data.item_count} VSD items</div></div>
+                <div class="card"><h3>LV Drives</h3><div class="value">${fmt(data.lv_cost)}</div></div>
+                <div class="card"><h3>MV Drives</h3><div class="value">${fmt(data.mv_cost)}</div></div>
+                <div class="card"><h3>Package Supply</h3><div class="value">${fmt(data.package_cost)}</div><div class="sub">Exclude from electrical</div></div>
+                <div class="card" style="background:#d4edda"><h3>Net Cost (Electrical)</h3><div class="value">${fmt(data.non_package_cost)}</div><div class="sub">Excl. package supply</div></div>
+            </div>
+
+            <div class="ref-table" style="border-color:#e6c300;background:#fffef5">
+                <h3 style="color:#856404">Budget Disclaimer</h3>
+                <p style="font-size:11px;color:#856404">These are <b>indicative budget rates only</b> for estimation purposes.
+                Not a quotation. Actual pricing will vary based on vendor, market conditions, project-specific requirements, and installation costs.
+                VSD unit cost only — does not include cables, installation, commissioning, or spare parts.</p>
+            </div>
+
+            <div class="ref-table"><h3>Budget Rates Used</h3>
+                <table><thead><tr><th>Item</th><th>Rate</th></tr></thead><tbody>
+                <tr><td>LV VSD base rate</td><td>$${data.rates.lv_vsd}/kW</td></tr>
+                <tr><td>MV VSD base rate</td><td>$${data.rates.mv_vsd}/kW</td></tr>
+                <tr><td>2-Contactor bypass</td><td>+${(data.rates.bypass_2c*100).toFixed(0)}%</td></tr>
+                <tr><td>3-Contactor auto bypass</td><td>+${(data.rates.bypass_3c*100).toFixed(0)}%</td></tr>
+                <tr><td>Integrated bypass</td><td>+${(data.rates.bypass_int*100).toFixed(0)}%</td></tr>
+                <tr><td>Line reactor</td><td>+${(data.rates.filter_lr*100).toFixed(0)}%</td></tr>
+                <tr><td>dV/dt filter</td><td>+${(data.rates.filter_dvdt*100).toFixed(0)}%</td></tr>
+                <tr><td>Sine filter</td><td>+${(data.rates.filter_sine*100).toFixed(0)}%</td></tr>
+                <tr><td>EMC filter</td><td>+${(data.rates.filter_emc*100).toFixed(0)}%</td></tr>
+                <tr><td>12-pulse</td><td>+${(data.rates.filter_12p*100).toFixed(0)}%</td></tr>
+                <tr><td>18-pulse</td><td>+${(data.rates.filter_18p*100).toFixed(0)}%</td></tr>
+                <tr><td>Active Front End</td><td>+${(data.rates.filter_afe*100).toFixed(0)}%</td></tr>
+                <tr><td>IP54 enclosure</td><td>+${(data.rates.enclosure_ip54*100).toFixed(0)}%</td></tr>
+                <tr><td>IP55 enclosure</td><td>+${(data.rates.enclosure_ip55*100).toFixed(0)}%</td></tr>
+                <tr><td>IP65 enclosure</td><td>+${(data.rates.enclosure_ip65*100).toFixed(0)}%</td></tr>
+                <tr><td>IP66 enclosure</td><td>+${(data.rates.enclosure_ip66*100).toFixed(0)}%</td></tr>
+                </tbody></table>
+            </div>`;
+
+        html += `<div class="ref-table"><h3>Cost by Process Area</h3><table><thead><tr><th>Area</th><th>Count</th><th>VSD kW</th><th>Budget Cost</th></tr></thead><tbody>`;
+        for (const [k, v] of Object.entries(data.by_area)) html += `<tr><td>${k}</td><td>${v.count}</td><td>${v.kw}</td><td style="font-weight:700">${fmt(v.cost)}</td></tr>`;
+        html += `</tbody></table></div>`;
+
+        html += `<div class="ref-table"><h3>Cost by VSD Size</h3><table><thead><tr><th>Size</th><th>Qty</th><th>Unit Cost</th><th>Total Cost</th></tr></thead><tbody>`;
+        for (const [k, v] of Object.entries(data.by_size)) html += `<tr><td>${k}</td><td>${v.qty}</td><td>${fmt(v.total_cost / v.qty)}</td><td style="font-weight:700">${fmt(v.total_cost)}</td></tr>`;
+        html += `</tbody></table></div>`;
+
+        div.innerHTML = html;
+    });
+}
+
+function loadCatalogue() {
+    pywebview.api.get_abb_catalogue().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        const div = document.getElementById('catalogueView');
+        if (!data || data.length === 0) { div.innerHTML = '<p>No ABB catalogue data found.</p>'; return; }
+        let html = `<div class="ref-table"><h3>ABB ACS880 VSD Catalogue (Constants sheet)</h3>
+            <p style="font-size:10px;color:#666;margin-bottom:8px">Auto-matched to VSD items by kW rating. ${data.length} entries.</p>
+            <table><thead><tr><th>Motor kW</th><th>Part Number</th><th>IP</th><th>Frame</th><th>H (mm)</th><th>W (mm)</th><th>D (mm)</th><th>Weight (kg)</th><th>Heat Loss (W)</th></tr></thead><tbody>`;
+        for (const e of data) html += `<tr><td>${e.motor_kw}</td><td><b>${esc(e.part_no)}</b></td><td>${esc(e.ip)}</td><td>${esc(e.frame)}</td><td>${e.height}</td><td>${e.width}</td><td>${e.depth}</td><td>${e.weight}</td><td>${e.heat_loss}</td></tr>`;
+        html += `</tbody></table></div>`;
+        div.innerHTML = html;
+    });
+}
+
+function loadLoadings() {
+    pywebview.api.get_total_loadings().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        const div = document.getElementById('loadingsView');
+        if (!data || data.length === 0) { div.innerHTML = '<p>No transformer loading data found.</p>'; return; }
+        let html = '';
+        for (const section of data) {
+            html += `<div class="ref-table"><h3>${esc(section.title)} (Total Loadings sheet)</h3>
+                <table><thead><tr><th>Item</th><th>Switchroom</th><th>Switchboard</th><th>Desc.</th><th>Bus</th>
+                <th>Conn A</th><th>Conn kW</th><th>Max A</th><th>Max kW</th><th>Max kVA</th><th>Max kVAr</th>
+                <th>TX Arr.</th><th>TX No.</th><th>TX kVA</th><th>TX Load %</th></tr></thead><tbody>`;
+            for (const row of section.rows) {
+                const lc = row.tx_loading_pct > 80 ? 'color:red;font-weight:700' : row.tx_loading_pct > 60 ? 'color:darkorange;font-weight:700' : '';
+                html += `<tr><td>${row.item}</td><td>${esc(row.switchroom)}</td><td>${esc(row.switchboard)}</td><td>${esc(row.description)}</td><td>${esc(row.bus)}</td><td>${row.conn_current}</td><td>${row.conn_kw}</td><td>${row.max_current}</td><td>${row.max_kw}</td><td>${row.max_kva}</td><td>${row.max_kvar}</td><td>${esc(row.tx_arrangement)}</td><td>${esc(row.tx_number)}</td><td>${esc(row.tx_rating_kva)}</td><td style="${lc}">${row.tx_loading_pct}%</td></tr>`;
+            }
+            html += `</tbody></table></div>`;
+        }
+        div.innerHTML = html;
+    });
+}
+
+function loadTools() {
+    const div = document.getElementById('toolsView');
+    const areas = [...new Set(allItems.map(i => i.area).filter(Boolean))].sort();
+    const areaOptions = areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+
+    div.innerHTML = `
+    <div class="tool-panel">
+        <h3>Derating Calculator (AS/NZS 61800-2)</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:8px">Calculate if drives need upsizing based on ambient temperature and altitude.</p>
+        <label>Ambient Temp (deg C):</label>
+        <input type="number" id="deratingTemp" value="40" min="0" max="70">
+        <label style="margin-left:12px">Altitude (m ASL):</label>
+        <input type="number" id="deratingAlt" value="0" min="0" max="5000">
+        <button class="btn" onclick="calculateDerating()" style="margin-left:8px">Calculate</button>
+        <button class="btn" onclick="applyDerating()" style="margin-left:4px">Apply Upsizing</button>
+        <div id="deratingResults" style="margin-top:8px"></div>
+    </div>
+
+    <div class="tool-panel">
+        <h3>Area IP Classification</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:8px">Set IP rating for all drives in a process area. Or import an Area-to-IP mapping file via the Areas menu.</p>
+        <label>Area:</label>
+        <select id="areaIpArea" style="height:20px;font-size:11px;font-family:inherit;min-width:200px">
+            ${areaOptions}
+        </select>
+        <label style="margin-left:8px">IP Rating:</label>
+        <select id="areaIpRating" style="height:20px;font-size:11px;font-family:inherit">
+            <option>IP21</option><option>IP42</option><option selected>IP54</option><option>IP55</option><option>IP65</option><option>IP66</option>
+        </select>
+        <button class="btn" onclick="setAreaIp()" style="margin-left:8px">Apply</button>
+        <div id="areaIpResults" style="margin-top:8px"></div>
+    </div>
+
+    <div class="tool-panel">
+        <h3>Cable Schedule Cross-Reference</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:8px">Import a cable schedule (Excel/CSV with Tag and Length columns) to auto-assign cable lengths and recommend output filters.</p>
+        <button class="btn" onclick="importCableSchedule()">Import Cable Schedule...</button>
+        <p style="font-size:10px;color:#666;margin-top:6px">Cable >50m: dV/dt filter auto-assigned | Cable >100m: Sine filter auto-assigned</p>
+    </div>
+
+    <div class="tool-panel">
+        <h3>Package Supply Items</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:8px">Items flagged as potential package supply (VSD comes with mechanical equipment, not priced under electrical).</p>
+        <button class="btn" onclick="showPackageItems()">Show Package Items</button>
+        <div id="packageResults" style="margin-top:8px"></div>
+    </div>
+
+    <div class="tool-panel">
+        <h3>Duplicate Tag Checker</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:8px">Tags appearing more than once in the VSD list.</p>
+        <button class="btn" onclick="showDuplicates()">Check Duplicates</button>
+        <div id="duplicateResults" style="margin-top:8px"></div>
+    </div>
+
+    <div class="tool-panel">
+        <h3>Revision Comparison</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:8px">Re-import the EL List to compare changes from the previous version. Added, removed, and changed items will be shown.</p>
+        <button class="btn" onclick="importFile()">Re-Import EL List for Comparison...</button>
+    </div>
+    `;
+}
+
+function calculateDerating() {
+    const temp = document.getElementById('deratingTemp').value;
+    const alt = document.getElementById('deratingAlt').value;
+    pywebview.api.calculate_derating(temp, alt).then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status !== 'ok') return;
+        const div = document.getElementById('deratingResults');
+        if (data.needs_upsize === 0) {
+            div.innerHTML = `<p style="color:green;font-weight:700">No drives need upsizing at ${data.ambient_temp} deg C / ${data.altitude}m altitude. Derating factor: ${data.results[0]?.derating_factor || 1.0}</p>`;
+            return;
+        }
+        let html = `<p style="color:darkorange;font-weight:700">${data.needs_upsize} of ${data.total_items} drives need upsizing at ${data.ambient_temp} deg C / ${data.altitude}m</p>`;
+        html += `<table class="ref-table" style="margin-top:4px"><thead><tr><th>Tag</th><th>Current kW</th><th>Effective kW</th><th>Required kW</th><th>Recommended</th></tr></thead><tbody>`;
+        for (const r of data.results) {
+            if (!r.needs_upsize) continue;
+            html += `<tr><td>${esc(r.tag)}</td><td>${r.vsd_kw}</td><td>${r.effective_kw}</td><td>${r.required_kw}</td><td style="color:darkorange;font-weight:700">${r.recommended_kw} kW</td></tr>`;
+        }
+        html += `</tbody></table>`;
+        div.innerHTML = html;
+    });
+}
+
+function applyDerating() {
+    const temp = document.getElementById('deratingTemp').value;
+    const alt = document.getElementById('deratingAlt').value;
+    if (!confirm(`Apply derating at ${temp} deg C / ${alt}m altitude?\n\nThis will upsize drives that need it.`)) return;
+    pywebview.api.apply_derating(temp, alt).then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'ok') {
+            allItems = data.items;
+            applyFilters();
+            updateToolbarInfo();
+            document.getElementById('deratingResults').innerHTML = `<p style="color:green;font-weight:700">Upsized ${data.upsized} drives.</p>`;
+            setStatus(`Derating applied: ${data.upsized} drives upsized at ${temp} deg C`);
+        }
+    });
+}
+
+function setAreaIp() {
+    const area = document.getElementById('areaIpArea').value;
+    const ip = document.getElementById('areaIpRating').value;
+    if (!area) { alert('Select an area.'); return; }
+    pywebview.api.set_area_ip(area, ip).then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        if (data.status === 'ok') {
+            allItems.forEach(i => { if (i.area === area) i.enclosure = ip; });
+            applyFilters();
+            document.getElementById('areaIpResults').innerHTML = `<p style="color:green;font-weight:700">Set ${data.updated} items in "${area}" to ${ip}</p>`;
+            setStatus(`Area "${area}" set to ${ip} (${data.updated} items)`);
+        }
+    });
+}
+
+function showPackageItems() {
+    pywebview.api.get_package_supply().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        const div = document.getElementById('packageResults');
+        if (data.count === 0) {
+            div.innerHTML = '<p>No package supply items detected.</p>';
+            return;
+        }
+        let html = `<p style="font-weight:700">${data.count} potential package supply items:</p>`;
+        html += `<table><thead><tr><th>Tag</th><th>Description</th><th>Motor kW</th><th>Area</th></tr></thead><tbody>`;
+        for (const i of data.items) {
+            html += `<tr><td><b>${esc(i.tag)}</b></td><td>${esc(i.description)}</td><td>${i.motor_kw}</td><td>${esc(i.area)}</td></tr>`;
+        }
+        html += `</tbody></table>`;
+        html += `<p style="font-size:10px;color:#666;margin-top:4px">Package supply items are highlighted yellow in the VSD Table. Their cost is shown separately in the Cost Estimate tab. Confirm with mechanical lead whether VSD is included in equipment package.</p>`;
+        div.innerHTML = html;
+    });
+}
+
+function showDuplicates() {
+    pywebview.api.get_duplicates().then(r => {
+        const data = typeof r === 'string' ? JSON.parse(r) : r;
+        const div = document.getElementById('duplicateResults');
+        if (data.total_duplicates === 0) {
+            div.innerHTML = '<p style="color:green;font-weight:700">No duplicate tags found.</p>';
+            return;
+        }
+        let html = `<p style="color:darkorange;font-weight:700">${data.total_duplicates} duplicate tag(s) found:</p>`;
+        html += `<table><thead><tr><th>Tag</th><th>Count</th><th>Descriptions</th><th>Areas</th></tr></thead><tbody>`;
+        for (const d of data.duplicates) {
+            const descs = d.items.map(i => i.description).join('; ');
+            const areas = [...new Set(d.items.map(i => i.area))].join(', ');
+            html += `<tr><td><b>${esc(d.tag)}</b></td><td>${d.count}</td><td>${esc(descs)}</td><td>${esc(areas)}</td></tr>`;
+        }
+        html += `</tbody></table>`;
+        html += `<p style="font-size:10px;color:#666;margin-top:4px">Duplicate tags may be intentional (e.g. multiple identical motors on same system) or may indicate data entry errors in the EL List.</p>`;
+        div.innerHTML = html;
+    });
+}
+
+function loadSheets() {
+    const div = document.getElementById('sheetsView');
+    const typeClass = { 'Equipment List': 'sheet-type-equipment', 'Reference Data': 'sheet-type-reference', 'Panel Sizing': 'sheet-type-panel', 'Transformer Loading': 'sheet-type-transformer', 'Project Info': 'sheet-type-project', 'Other': 'sheet-type-other' };
+
+    let html = `<div class="ref-table"><h3>Source File Sheet Index: ${esc(sourceFilename)}</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:8px">All sheets from the imported Excel file and what was extracted.</p>
+        <table><thead><tr><th>Sheet Name</th><th>Type</th><th>Content</th><th>VSD Items</th></tr></thead><tbody>`;
+    for (const s of sheetSummary) {
+        const cls = typeClass[s.type] || 'sheet-type-other';
+        html += `<tr><td><b>${esc(s.name)}</b></td><td><span class="sheet-type ${cls}">${esc(s.type)}</span></td><td>${esc(s.detail)}</td><td style="font-weight:${s.vsd_items > 0 ? '700' : '400'};color:${s.vsd_items > 0 ? 'green' : '#888'}">${s.vsd_items}</td></tr>`;
+    }
+    html += `</tbody></table></div>`;
+
+    if (projectInfo && projectInfo.project_name) {
+        html += `<div class="ref-table"><h3>Project Information (Cover Page)</h3><table><tbody>
+            <tr><td style="width:120px"><b>Client</b></td><td>${esc(projectInfo.client || '')}</td></tr>
+            <tr><td><b>Project</b></td><td>${esc(projectInfo.project_name || '')}</td></tr>
+            <tr><td><b>Project No.</b></td><td>${esc(projectInfo.project_no || '')}</td></tr>
+            <tr><td><b>Document</b></td><td>${esc(projectInfo.doc_no || '')} - ${esc(projectInfo.doc_title || '')}</td></tr>
+            </tbody></table></div>`;
+    }
+    div.innerHTML = html;
+}
+
+function loadStandards() {
+    const div = document.getElementById('standardsView');
+    div.innerHTML = `
+    <div style="padding:8px;overflow-y:auto;height:100%">
+
+    <!-- IP Ratings -->
+    <div class="ref-table">
+        <h3>IP Ratings - Ingress Protection (AS 60529 / IEC 60529)</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:6px">IP code format: IP[First digit: Solid protection 0-6][Second digit: Liquid protection 0-9]. Used to specify VSD enclosure rating.</p>
+        <table>
+            <thead><tr><th colspan="3" style="background:#e8e8e0">First Digit - Protection Against Solid Objects</th></tr>
+            <tr><th style="width:50px">Digit</th><th style="width:180px">Object Size</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>0</td><td>No protection</td><td>No protection against contact or ingress of objects</td></tr>
+                <tr><td>1</td><td>&gt; 50 mm</td><td>Large body surfaces (e.g. back of hand). No protection against deliberate contact</td></tr>
+                <tr><td>2</td><td>&gt; 12.5 mm</td><td>Fingers or similar objects</td></tr>
+                <tr><td>3</td><td>&gt; 2.5 mm</td><td>Tools, thick wires, etc.</td></tr>
+                <tr><td>4</td><td>&gt; 1.0 mm</td><td>Most wires, slender screws, large ants, etc.</td></tr>
+                <tr><td>5</td><td>Dust protected</td><td>Ingress of dust not entirely prevented, but must not enter in sufficient quantity to interfere with satisfactory operation</td></tr>
+                <tr><td>6</td><td>Dust tight</td><td>No ingress of dust. Complete protection against contact</td></tr>
+            </tbody>
+        </table>
+        <table style="margin-top:8px">
+            <thead><tr><th colspan="3" style="background:#e8e8e0">Second Digit - Protection Against Liquids</th></tr>
+            <tr><th style="width:50px">Digit</th><th style="width:180px">Protection</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>0</td><td>No protection</td><td>No protection</td></tr>
+                <tr><td>1</td><td>Dripping water</td><td>Vertically falling drops have no harmful effect</td></tr>
+                <tr><td>2</td><td>Dripping (15 deg tilt)</td><td>Vertically dripping water has no harmful effect when enclosure tilted up to 15 degrees</td></tr>
+                <tr><td>3</td><td>Spraying water</td><td>Water falling as spray at up to 60 degrees from vertical has no harmful effect</td></tr>
+                <tr><td>4</td><td>Splashing water</td><td>Water splashing against enclosure from any direction has no harmful effect</td></tr>
+                <tr><td>5</td><td>Water jets</td><td>Water projected by a nozzle (6.3 mm) from any direction has no harmful effect</td></tr>
+                <tr><td>6</td><td>Powerful water jets</td><td>Water projected in powerful jets (12.5 mm nozzle) from any direction has no harmful effect</td></tr>
+                <tr><td>7</td><td>Immersion (1 m)</td><td>Ingress of water not harmful when immersed between 15 cm and 1 m for 30 minutes</td></tr>
+                <tr><td>8</td><td>Continuous immersion</td><td>Equipment suitable for continuous immersion. Conditions specified by manufacturer</td></tr>
+            </tbody>
+        </table>
+        <table style="margin-top:8px">
+            <thead><tr><th colspan="3" style="background:#e8e8e0">Common Ratings for VSD Installations</th></tr>
+            <tr><th style="width:80px">Rating</th><th style="width:180px">Typical Location</th><th>Notes</th></tr></thead>
+            <tbody>
+                <tr style="background:#e8f5e9"><td><b>IP21</b></td><td>Indoor MCC / E-room</td><td>Standard for panel-mounted drives in clean, dry electrical rooms. Minimum for indoor use.</td></tr>
+                <tr style="background:#e8f5e9"><td><b>IP42</b></td><td>Indoor industrial</td><td>General indoor industrial. Protects against objects &gt;1mm and dripping water at 15 deg.</td></tr>
+                <tr style="background:#fff3e0"><td><b>IP54</b></td><td>Indoor process area</td><td>Dust protected + splash proof. Typical for drives near process in covered but not sealed areas.</td></tr>
+                <tr style="background:#fff3e0"><td><b>IP55</b></td><td>Outdoor / washdown</td><td>Dust protected + water jets. Common for outdoor or process areas subject to hosedown.</td></tr>
+                <tr style="background:#fce4ec"><td><b>IP65</b></td><td>Outdoor harsh / dusty</td><td>Dust tight + water jets. Required for smelter/refinery outdoor areas with heavy dust and weather exposure.</td></tr>
+                <tr style="background:#fce4ec"><td><b>IP66</b></td><td>Outdoor severe</td><td>Dust tight + powerful water jets. Highest common rating for VSD enclosures.</td></tr>
+            </tbody>
+        </table>
+        <p style="font-size:10px;color:#555;margin-top:4px"><b>Project guidance:</b> Indoor E-rooms typically IP21/IP42; process areas and outdoor typically IP54/IP55/IP65 depending on dust and washdown exposure. Confirm with area classification drawings.</p>
+    </div>
+
+    <!-- Bypass Configurations -->
+    <div class="ref-table">
+        <h3>VSD Bypass Configurations (AS/NZS 61800-2, IEC 61800-2)</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:6px">Bypass allows motor to run direct-on-line (DOL) if VSD fails. Selection depends on process criticality.</p>
+        <table>
+            <thead><tr><th style="width:140px">Bypass Type</th><th style="width:100px">Typical Use</th><th>Description</th><th style="width:80px">Cost Impact</th></tr></thead>
+            <tbody>
+                <tr><td><b>None</b></td><td>Non-critical</td><td>No bypass. Motor stops if VSD faults. Acceptable for non-essential or redundant drives.</td><td>Baseline</td></tr>
+                <tr><td><b>2-Contactor</b></td><td>Semi-critical</td><td>Manual bypass via two mechanically interlocked contactors. Operator must switch. Most common for industrial.</td><td>+15-20%</td></tr>
+                <tr><td><b>3-Contactor (Auto)</b></td><td>Critical process</td><td>Automatic bypass. Three contactors: input isolator, output contactor, bypass contactor. Auto-transfers on VSD fault.</td><td>+25-35%</td></tr>
+                <tr><td><b>Integrated Bypass</b></td><td>Critical / compact</td><td>Bypass built into VSD panel by manufacturer. Saves space. ABB ACS880 available with integrated bypass option.</td><td>+20-30%</td></tr>
+            </tbody>
+        </table>
+        <p style="font-size:10px;color:#555;margin-top:4px"><b>Project guidance:</b> Critical process drives typically require auto or integrated bypass. Ancillary drives (HVAC, lighting) typically none. Confirm with process criticality assessment and HAZOP outcomes.</p>
+    </div>
+
+    <!-- Filter Types -->
+    <div class="ref-table">
+        <h3>VSD Output / Input Filter Types (AS/NZS 61800-3, IEC 61800-3)</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:6px">Filters mitigate harmonics, EMI, and motor insulation stress caused by VSD switching.</p>
+        <table>
+            <thead><tr><th style="width:160px">Filter Type</th><th style="width:100px">Location</th><th>Purpose</th><th style="width:100px">When Required</th></tr></thead>
+            <tbody>
+                <tr><td><b>Line Reactor (3-5%)</b></td><td>Input</td><td>Reduces input current harmonics (THDi). Provides some supply impedance. Protects against voltage spikes from supply.</td><td>Standard practice</td></tr>
+                <tr><td><b>dV/dt Filter</b></td><td>Output</td><td>Limits voltage rise time at motor terminals. Protects motor insulation from fast-switching IGBT pulses. Required for long cable runs (&gt;50m).</td><td>Cable &gt;50m</td></tr>
+                <tr><td><b>Sine Filter</b></td><td>Output</td><td>Produces near-sinusoidal output voltage. Eliminates bearing currents and insulation stress. Required for cable &gt;100m or older motors.</td><td>Cable &gt;100m, old motors</td></tr>
+                <tr><td><b>EMC Filter (RFI)</b></td><td>Input</td><td>Suppresses radio-frequency interference conducted back to supply. Required by AS/NZS 61800-3 for Category C2/C3 environments.</td><td>Per EMC category</td></tr>
+                <tr><td><b>Common Mode Filter</b></td><td>Output</td><td>Reduces common-mode (bearing) currents that cause premature bearing failure. Important for large motors (&gt;100kW).</td><td>Motors &gt;100kW</td></tr>
+                <tr><td><b>12-Pulse Rectifier</b></td><td>Input</td><td>Uses phase-shifted transformer to cancel 5th and 7th harmonics. THDi ~12%. Requires special transformer.</td><td>Large drives, strict THD</td></tr>
+                <tr><td><b>18-Pulse Rectifier</b></td><td>Input</td><td>Three phase-shifted windings cancel most harmonics. THDi ~5%. Requires special transformer.</td><td>Very strict THD</td></tr>
+                <tr><td><b>Active Front End (AFE)</b></td><td>Input</td><td>IGBT-based active rectifier. THDi &lt;5%. Regenerative capability. Highest cost but best harmonic performance.</td><td>Regen, strict THD</td></tr>
+            </tbody>
+        </table>
+        <p style="font-size:10px;color:#555;margin-top:4px"><b>Project guidance:</b> Minimum line reactor on all drives. dV/dt filter if cable run &gt;50m. Check utility THD limits per AS/NZS 61000.3.6 connection agreement. Large MV drives (&gt;500kW) likely need 12-pulse or AFE.</p>
+    </div>
+
+    <!-- EMC Categories -->
+    <div class="ref-table">
+        <h3>EMC Environment Categories (AS/NZS 61800-3 / IEC 61800-3)</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:6px">Determines required EMC filtering level for VSD installations.</p>
+        <table>
+            <thead><tr><th style="width:100px">Category</th><th style="width:180px">Environment</th><th>Requirements</th></tr></thead>
+            <tbody>
+                <tr><td><b>C1</b></td><td>First environment (residential)</td><td>Restricted distribution. Stringent EMC limits. Rarely applicable to industrial VSDs.</td></tr>
+                <tr><td><b>C2</b></td><td>First environment (installed by professional)</td><td>Professional installation in residential/commercial. Internal EMC filter required.</td></tr>
+                <tr><td><b>C3</b></td><td>Second environment (industrial)</td><td>Industrial networks not connected to public low-voltage supply. Standard for most industrial VSD installations. Basic EMC filter.</td></tr>
+                <tr><td><b>C4</b></td><td>Complex industrial environment</td><td>Industrial environment with dedicated transformer. No specific conducted emission limits, but must not affect other equipment. Typical for large process plants with dedicated supply transformers.</td></tr>
+            </tbody>
+        </table>
+        <p style="font-size:10px;color:#555;margin-top:4px"><b>Project guidance:</b> Large industrial sites are typically Category C3 or C4. Drives fed from dedicated transformers are typically C4. Confirm with project EMC study.</p>
+    </div>
+
+    <!-- VSD Standards -->
+    <div class="ref-table">
+        <h3>Key Australian / IEC Standards for VSD Selection</h3>
+        <table>
+            <thead><tr><th style="width:200px">Standard</th><th style="width:200px">Title</th><th>Relevance to VSD MTO</th></tr></thead>
+            <tbody>
+                <tr><td><b>AS/NZS 61800-2</b><br>(IEC 61800-2)</td><td>Adjustable speed electrical power drive systems - General requirements</td><td>Rating, testing, and environmental conditions for VSDs. Defines ambient temperature, altitude derating, and enclosure requirements.</td></tr>
+                <tr><td><b>AS/NZS 61800-3</b><br>(IEC 61800-3)</td><td>EMC requirements and specific test methods</td><td>EMC emission and immunity limits. Determines filter requirements (C1-C4 categories).</td></tr>
+                <tr><td><b>AS/NZS 61800-5-1</b><br>(IEC 61800-5-1)</td><td>Safety requirements - Electrical, thermal and energy</td><td>Electrical safety of VSD installations. Relevant to enclosure design and protection.</td></tr>
+                <tr><td><b>AS 60529</b><br>(IEC 60529)</td><td>Degrees of protection provided by enclosures (IP code)</td><td>Defines IP ratings for VSD enclosures. Selection based on installation environment.</td></tr>
+                <tr><td><b>AS/NZS 61000.3.6</b></td><td>Limits - Assessment of emission limits for distorting loads</td><td>Harmonic emission limits at point of common coupling. Determines if harmonic filtering is needed for large VSD installations.</td></tr>
+                <tr><td><b>IEEE 519-2022</b></td><td>Standard for harmonic control in electrical power systems</td><td>Voltage and current distortion limits at PCC. Often referenced alongside AS/NZS 61000.3.6 for harmonic studies.</td></tr>
+                <tr><td><b>AS/NZS 3000</b></td><td>Wiring Rules</td><td>General electrical installation requirements. Cable sizing, earthing, protection applicable to VSD circuits.</td></tr>
+                <tr><td><b>AS 1359</b><br>(IEC 60034)</td><td>Rotating electrical machines</td><td>Motor standards. Relevant to motor insulation class (VSD duty), frame size, efficiency class (IE2/IE3/IE4).</td></tr>
+                <tr><td><b>AS/NZS 60079</b><br>(IEC 60079 series)</td><td>Explosive atmospheres</td><td>If VSD feeds motor in hazardous area - Ex-rated motor required, VSD may need to be in safe area or Ex-rated enclosure.</td></tr>
+                <tr><td><b>AS/NZS 4777.2</b></td><td>Grid connection of energy systems via inverters</td><td>If regenerative VSD (AFE) exports to grid. Anti-islanding and power quality requirements.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Harmonic Limits -->
+    <div class="ref-table">
+        <h3>Harmonic Current Limits (AS/NZS 61000.3.6 / IEEE 519)</h3>
+        <p style="font-size:10px;color:#666;margin-bottom:6px">Maximum individual harmonic current distortion as % of fundamental load current (I<sub>L</sub>) at PCC.</p>
+        <table>
+            <thead><tr><th style="width:100px">I<sub>SC</sub>/I<sub>L</sub></th><th>h&lt;11</th><th>11-16</th><th>17-22</th><th>23-34</th><th>&gt;35</th><th>THDi</th></tr></thead>
+            <tbody>
+                <tr><td>&lt; 20</td><td>4.0%</td><td>2.0%</td><td>1.5%</td><td>0.6%</td><td>0.3%</td><td>5.0%</td></tr>
+                <tr><td>20 - 50</td><td>7.0%</td><td>3.5%</td><td>2.5%</td><td>1.0%</td><td>0.5%</td><td>8.0%</td></tr>
+                <tr><td>50 - 100</td><td>10.0%</td><td>4.5%</td><td>4.0%</td><td>1.5%</td><td>0.7%</td><td>12.0%</td></tr>
+                <tr><td>100 - 1000</td><td>12.0%</td><td>5.5%</td><td>5.0%</td><td>2.0%</td><td>1.0%</td><td>15.0%</td></tr>
+                <tr><td>&gt; 1000</td><td>15.0%</td><td>7.0%</td><td>6.0%</td><td>2.5%</td><td>1.4%</td><td>20.0%</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Motor Insulation -->
+    <div class="ref-table">
+        <h3>Motor Insulation for VSD Duty (AS 1359 / IEC 60034-17)</h3>
+        <table>
+            <thead><tr><th style="width:120px">Requirement</th><th style="width:180px">Standard Motor</th><th>VSD-Rated Motor</th></tr></thead>
+            <tbody>
+                <tr><td><b>Insulation</b></td><td>Class F (155 deg C)</td><td>Class F or H, with reinforced turn-to-turn insulation</td></tr>
+                <tr><td><b>Voltage Spikes</b></td><td>Not rated for PWM</td><td>Withstands peak voltage up to 1600V (for 415V motors)</td></tr>
+                <tr><td><b>Rise Time</b></td><td>N/A</td><td>Withstands dV/dt up to 5.2 kV/us</td></tr>
+                <tr><td><b>Bearings</b></td><td>Standard</td><td>Insulated bearing (DE or NDE) or shaft grounding brush for frames &gt;= 280</td></tr>
+                <tr><td><b>Speed Range</b></td><td>N/A</td><td>Suitable for operation from 10-100% speed. Forced cooling if continuous below 50% speed.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Derating -->
+    <div class="ref-table">
+        <h3>VSD Derating Factors (AS/NZS 61800-2)</h3>
+        <table>
+            <thead><tr><th colspan="3" style="background:#e8e8e0">Ambient Temperature Derating</th></tr>
+            <tr><th style="width:120px">Ambient Temp</th><th style="width:120px">Derating Factor</th><th>Notes</th></tr></thead>
+            <tbody>
+                <tr><td>&lt;= 40 deg C</td><td>1.00 (100%)</td><td>Standard rating. No derating needed.</td></tr>
+                <tr><td>45 deg C</td><td>0.95 (95%)</td><td>Typical for Australian industrial without air conditioning.</td></tr>
+                <tr><td>50 deg C</td><td>0.90 (90%)</td><td>Common for smelter environments. Size up to next VSD rating.</td></tr>
+                <tr><td>55 deg C</td><td>0.82 (82%)</td><td>Harsh environments near furnaces.</td></tr>
+            </tbody>
+        </table>
+        <table style="margin-top:8px">
+            <thead><tr><th colspan="3" style="background:#e8e8e0">Altitude Derating</th></tr>
+            <tr><th style="width:120px">Altitude</th><th style="width:120px">Derating Factor</th><th>Notes</th></tr></thead>
+            <tbody>
+                <tr><td>&lt;= 1000 m</td><td>1.00 (100%)</td><td>Standard rating. Sea-level / low-altitude sites need no altitude derating.</td></tr>
+                <tr><td>1500 m</td><td>0.97</td><td>Reduced air density affects cooling.</td></tr>
+                <tr><td>2000 m</td><td>0.95</td><td>Reduced air density and dielectric strength.</td></tr>
+                <tr><td>3000 m</td><td>0.90</td><td>Significant derating. Consult manufacturer.</td></tr>
+            </tbody>
+        </table>
+        <p style="font-size:10px;color:#555;margin-top:4px"><b>Project guidance:</b> Sea-level sites need no altitude derating. Ambient temperature in process areas may exceed 40 deg C — check area-specific ambient conditions. Use the Derating Calculator in the Tools tab to check.</p>
+    </div>
+
+    <!-- Enclosure Selection Guide -->
+    <div class="ref-table">
+        <h3>Enclosure Selection Guide (Industrial Sites)</h3>
+        <table>
+            <thead><tr><th style="width:200px">Location</th><th style="width:80px">Min IP</th><th style="width:100px">Recommended</th><th>Considerations</th></tr></thead>
+            <tbody>
+                <tr><td>Air-conditioned E-room</td><td>IP21</td><td>IP21 / IP42</td><td>Clean, controlled environment. Panel-mount drives acceptable.</td></tr>
+                <tr><td>Ventilated E-room (no A/C)</td><td>IP42</td><td>IP42 / IP54</td><td>Dust ingress possible. Consider dust filters on ventilation.</td></tr>
+                <tr><td>Indoor process area (covered)</td><td>IP54</td><td>IP54 / IP55</td><td>Dust, humidity, occasional washdown. Enclosed VSD panels.</td></tr>
+                <tr><td>Outdoor (sheltered)</td><td>IP55</td><td>IP55</td><td>Rain, wind-blown dust. Canopy or weatherproof enclosure.</td></tr>
+                <tr><td>Outdoor (exposed / smelter yard)</td><td>IP55</td><td>IP65 / IP66</td><td>Heavy dust, rain, hosedown. Full weather and dust sealing.</td></tr>
+                <tr><td>Washdown area (acid plant)</td><td>IP65</td><td>IP66</td><td>Chemical exposure. Consider SS316 enclosure or coating.</td></tr>
+                <tr><td>Hazardous area (Zone 1/2)</td><td>IP65</td><td>IP66 + Ex</td><td>VSD must be outside hazardous zone or in Ex-rated enclosure.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Standard VSD Sizes -->
+    <div class="ref-table">
+        <h3>Standard VSD Ratings - LV and MV</h3>
+        <table>
+            <thead><tr><th colspan="2" style="background:#e8e8e0">Low Voltage (415V) - Standard Sizes</th></tr>
+            <tr><th style="width:200px">Range</th><th>Available Ratings (kW)</th></tr></thead>
+            <tbody>
+                <tr><td>Fractional / Small</td><td>0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3.0, 4.0, 5.5, 7.5</td></tr>
+                <tr><td>Medium</td><td>11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90</td></tr>
+                <tr><td>Large</td><td>110, 132, 160, 200, 250, 315, 355, 400, 450, 500</td></tr>
+                <tr><td>Very Large</td><td>560, 630, 710, 800</td></tr>
+            </tbody>
+        </table>
+        <table style="margin-top:8px">
+            <thead><tr><th colspan="2" style="background:#e8e8e0">Medium Voltage (3.3kV / 6.6kV / 11kV) - Standard Sizes</th></tr>
+            <tr><th style="width:200px">Range</th><th>Available Ratings (kW)</th></tr></thead>
+            <tbody>
+                <tr><td>Small MV</td><td>110, 132, 160, 200, 250, 315</td></tr>
+                <tr><td>Medium MV</td><td>355, 400, 450, 500, 560, 630, 710, 800</td></tr>
+                <tr><td>Large MV</td><td>900, 1000, 1120, 1250, 1400, 1600, 1800, 2000</td></tr>
+                <tr><td>Very Large MV</td><td>2240, 2500, 2800, 3150, 3550, 4000, 4500, 5000</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    </div>`;
+}
+
+function updateToolbarInfo() {
+    const totalKw = allItems.reduce((sum, i) => sum + i.vsd_kw, 0);
+    const totalCost = allItems.reduce((sum, i) => sum + (i.budget_cost || 0), 0);
+    document.getElementById('toolbarInfo').textContent = `${allItems.length} VSDs \u2502 ${(totalKw/1000).toFixed(1)} MW \u2502 $${Math.round(totalCost).toLocaleString()}`;
+}
+
+function setStatus(msg, mid) {
+    document.getElementById('statusLeft').textContent = msg;
+    if (mid) document.getElementById('statusMid').textContent = mid;
+}
+</script>
+</body>
+</html>
